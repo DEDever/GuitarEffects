@@ -1,0 +1,7 @@
+cmake-build-*/
+.idea/
+
+libs/juce/
+
+*.vcxproj
+*.sln
