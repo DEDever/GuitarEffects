@@ -41,6 +41,7 @@ target_sources(GuitarEffects
         Source/PluginProcessor.h
         Source/PluginEditor.cpp
         Source/PluginEditor.h
+        Source/DSPs/Distortion.cpp
 )
 
 # =========================

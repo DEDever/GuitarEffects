@@ -1,5 +1,6 @@
 #pragma once
 
+#include "DSPs/Distortion.h"
 #include <juce_audio_processors/juce_audio_processors.h>
 
 //==============================================================================
@@ -43,6 +44,7 @@ public:
     void setStateInformation (const void* data, int sizeInBytes) override;
 
 private:
+    Distortion distortion;
     //==============================================================================
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (AudioPluginAudioProcessor)
 };
