@@ -1,0 +1,118 @@
+#include "EffectChain.h"
+
+#include "DSPs/Distortion.h"
+#include "DSPs/Tremolo.h"
+
+namespace
+{
+constexpr auto defaultDrive = 5.0f;
+constexpr auto defaultMix = 1.0f;
+}
+
+void EffectChain::prepare(double sampleRate, int samplesPerBlock, int numChannels)
+{
+    currentSampleRate = sampleRate;
+    currentSamplesPerBlock = samplesPerBlock;
+    currentNumChannels = juce::jmax(1, numChannels);
+
+    for (auto& effect : effects)
+        prepareEffect(*effect.module);
+}
+
+void EffectChain::process(juce::AudioBuffer<float>& buffer)
+{
+    for (auto& effect : effects)
+    {
+        if (effect.bypassed)
+            continue;
+
+        effect.module->process(buffer);
+    }
+}
+
+void EffectChain::reset()
+{
+    for (auto& effect : effects)
+        effect.module->reset();
+}
+
+void EffectChain::addEffect(EffectType type)
+{
+    auto module = createEffect(type);
+
+    if (module == nullptr)
+        return;
+
+    prepareEffect(*module);
+    effects.push_back({ type, std::move(module) });
+}
+
+void EffectChain::removeEffect(int index)
+{
+    if (! juce::isPositiveAndBelow(index, getNumEffects()))
+        return;
+
+    effects.erase(effects.begin() + index);
+}
+
+void EffectChain::moveEffect(int fromIndex, int toIndex)
+{
+    if (! juce::isPositiveAndBelow(fromIndex, getNumEffects())
+        || ! juce::isPositiveAndBelow(toIndex, getNumEffects())
+        || fromIndex == toIndex)
+    {
+        return;
+    }
+
+    auto movedEffect = std::move(effects[static_cast<size_t>(fromIndex)]);
+    effects.erase(effects.begin() + fromIndex);
+    effects.insert(effects.begin() + toIndex, std::move(movedEffect));
+}
+
+void EffectChain::setBypassed(int index, bool shouldBeBypassed)
+{
+    if (! juce::isPositiveAndBelow(index, getNumEffects()))
+        return;
+
+    effects[static_cast<size_t>(index)].bypassed = shouldBeBypassed;
+}
+
+int EffectChain::getNumEffects() const
+{
+    return static_cast<int>(effects.size());
+}
+
+const std::vector<EffectChain::EffectSlot>& EffectChain::getEffects() const
+{
+    return effects;
+}
+
+std::unique_ptr<IEffectModule> EffectChain::createEffect(EffectType type) const
+{
+    switch (type)
+    {
+        case EffectType::distortion:
+        {
+            auto distortion = std::make_unique<Distortion>();
+            distortion->setDrive(defaultDrive);
+            distortion->setMix(defaultMix);
+            return distortion;
+        }
+
+        case EffectType::tremolo: {
+            auto tremolo = std::make_unique<Tremolo>();
+            tremolo->setModulationRate(5.0f);
+            tremolo->setModulationDepth(0.4f);
+            tremolo->setGainRate(0.f);
+            return tremolo;
+        }
+    }
+
+    jassertfalse;
+    return {};
+}
+
+void EffectChain::prepareEffect(IEffectModule& effect) const
+{
+    effect.prepare(currentSampleRate, currentSamplesPerBlock, currentNumChannels);
+}

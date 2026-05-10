@@ -1,0 +1,42 @@
+#pragma once
+
+#include "DSPs/IEffectModule.h"
+#include "ProjectIncludes.h"
+
+class EffectChain
+{
+public:
+    enum class EffectType
+    {
+        distortion,
+        tremolo
+    };
+
+    struct EffectSlot
+    {
+        EffectType type;
+        std::unique_ptr<IEffectModule> module;
+        bool bypassed = false;
+    };
+
+    void prepare(double sampleRate, int samplesPerBlock, int numChannels);
+    void process(juce::AudioBuffer<float>& buffer);
+    void reset();
+
+    void addEffect(EffectType type);
+    void removeEffect(int index);
+    void moveEffect(int fromIndex, int toIndex);
+    void setBypassed(int index, bool shouldBeBypassed);
+
+    [[nodiscard]] int getNumEffects() const;
+    [[nodiscard]] const std::vector<EffectSlot>& getEffects() const;
+
+private:
+    [[nodiscard]] std::unique_ptr<IEffectModule> createEffect(EffectType type) const;
+    void prepareEffect(IEffectModule& effect) const;
+
+    std::vector<EffectSlot> effects;
+    double currentSampleRate = 44100.0;
+    int currentSamplesPerBlock = 512;
+    int currentNumChannels = 2;
+};

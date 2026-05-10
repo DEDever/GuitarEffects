@@ -41,7 +41,11 @@ target_sources(GuitarEffects
         Source/PluginProcessor.h
         Source/PluginEditor.cpp
         Source/PluginEditor.h
-        Source/DSPs/Distortion.cpp
+        Source/EffectChain.cpp
+        Source/EffectChain.h
+        Source/DSPs/IEffectModule.h
+        Source/DSPs/Tremolo.h
+        Source/DSPs/Distortion.h
 )
 
 # =========================
@@ -63,6 +67,7 @@ target_link_libraries(GuitarEffects
         juce::juce_audio_basics
         juce::juce_audio_devices
         juce::juce_audio_utils
+        juce::juce_dsp
         juce::juce_gui_basics
         juce::juce_gui_extra
 
