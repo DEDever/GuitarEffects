@@ -1,12 +1,15 @@
 #pragma once
 
+#include "IEffectModule.h"
 #include "../ProjectIncludes.h"
 
-class Distortion
+class Distortion final : public IEffectModule
 {
 public:
-    void prepare(double sampleRate, int samplesPerBlock);
-    void process(juce::AudioBuffer<float>& buffer);
+    juce::String getName() const override;
+    void prepare(double sampleRate, int samplesPerBlock, int numChannels) override;
+    void process(juce::AudioBuffer<float>& buffer) override;
+    void reset() override;
 
     void setDrive(float newDrive);
     void setMix(float newMix);

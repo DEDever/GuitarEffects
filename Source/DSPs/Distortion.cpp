@@ -3,13 +3,24 @@
 #include <cmath>
 
 
-void Distortion::prepare(double sampleRate, int samplesPerBlock)
+juce::String Distortion::getName() const
+{
+    return "Distortion";
+}
+
+void Distortion::prepare(double sampleRate, int samplesPerBlock, int numChannels)
 {
     const juce::dsp::ProcessSpec processSpec {
         .sampleRate = sampleRate,
         .maximumBlockSize = static_cast<juce::uint32>(samplesPerBlock),
-        .numChannels = 1u,
+        .numChannels = static_cast<juce::uint32>(numChannels),
       };
+
+    juce::ignoreUnused(processSpec);
+}
+
+void Distortion::reset()
+{
 }
 
 void Distortion::setDrive(float newDrive)
