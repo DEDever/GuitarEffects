@@ -45,7 +45,7 @@ target_sources(GuitarEffects
         Source/EffectChain.h
         Source/DSPs/IEffectModule.h
         Source/DSPs/Tremolo.h
-        Source/DSPs/Distortion.h
+        Source/DSPs/DistortionBase.h
 )
 
 # =========================

@@ -1,0 +1,118 @@
+#pragma once
+
+#include "IEffectModule.h"
+#include "../ProjectIncludes.h"
+
+
+class Tremolo final : public IEffectModule {
+public:
+  enum class LfoWaveform : size_t {
+    sine = 0,
+    triangle = 1,
+  };
+  Tremolo() {}
+  juce::String getName() const override { return "Tremolo"; }
+
+  void prepare(double sampleRate, int expectedMaxFramesPerBlock, int numChannels) override {
+    const juce::dsp::ProcessSpec processSpec {
+      .sampleRate = sampleRate,
+      .maximumBlockSize = static_cast<juce::uint32>(expectedMaxFramesPerBlock),
+      .numChannels = static_cast<juce::uint32>(numChannels),
+    };
+
+    for (auto& lfo : lfos) {
+      lfo.prepare(processSpec);
+    }
+
+    gainSmoothed.reset(sampleRate, 0.02); // 20 ms smoothing
+    modulationDepth.reset(sampleRate, 0.02);
+    gainSmoothed.setCurrentAndTargetValue(1.f);
+    modulationDepth.setCurrentAndTargetValue(0.f);
+
+  }
+
+  void setLfoWaveform(LfoWaveform waveform) {
+    jassert(waveform == LfoWaveform::sine || waveform == LfoWaveform::triangle);
+
+    lfoToSet = waveform;
+  }
+
+  void setModulationRate(float rate) {
+    for (auto& lfo : lfos) {
+      lfo.setFrequency(rate);
+    }
+  }
+
+  void setGainRate(float gain) {                                                                          // GAIN SET
+    auto newGain = juce::Decibels::decibelsToGain(gain);
+    gainSmoothed.setTargetValue(newGain);
+  }
+
+  void setModulationDepth(float depth) {
+    modulationDepth.setTargetValue(depth);
+  }
+
+  void process(juce::AudioBuffer<float>& buffer) override {
+    updateLfos();
+    // for each frame
+    for (const auto frameIndex : std::views::iota(0, buffer.getNumSamples())) {
+
+      const auto lfoValue = getNextLfoValue();
+      const auto unipolarLfo = 0.5f * (lfoValue + 1.0f);   // [0, 1]
+      const auto depth = 0.8f;             // or modulationDepth.getNextValue()
+
+      const auto modulationValue = (1.0f - depth) + depth * unipolarLfo;
+      // const auto modulationValue = modulationDepth.getNextValue() * lfoValue + 1.0f ;
+      const auto gain = gainSmoothed.getNextValue();
+
+
+      // calculate the modulation value
+
+      // for each channel sample in the frame
+      for (const auto channelIndex :
+           std::views::iota(0, buffer.getNumChannels())) {
+        // get the input sample
+        const auto inputSample = buffer.getSample(channelIndex, frameIndex);
+
+        // modulate the sample
+        const auto outputSample = inputSample * modulationValue * gain;                            // OUTPUT SAMPLE
+
+        // set the output sample
+        buffer.setSample(channelIndex, frameIndex, outputSample);
+           }
+    }
+  }
+
+  void reset() override {
+    for (auto& lfo : lfos) {
+      lfo.reset();
+    }
+  }
+
+private:
+  // You should put class members and private functions here
+  juce::SmoothedValue<float> gainSmoothed;
+  juce::SmoothedValue<float> modulationDepth;
+
+  static float triangle(float phase) {
+    const auto fl = phase / juce::MathConstants<float>::twoPi;
+    return 4.f * std::abs(fl-std::floor(fl+0.5f))-1.f;
+  }
+
+  float getNextLfoValue() {
+    return lfos[juce::toUnderlyingType(currentLfoWaveform)].processSample(0.f);
+  }
+  std::array<juce::dsp::Oscillator<float>, 2u> lfos{
+    juce::dsp::Oscillator<float>{[](auto phase) { return std::sin(phase);}},
+    juce::dsp::Oscillator<float>{triangle}
+  };
+
+  void updateLfos() {
+    if (currentLfoWaveform != lfoToSet) {
+      currentLfoWaveform = lfoToSet;
+    }
+  }
+
+  LfoWaveform currentLfoWaveform = LfoWaveform::sine;
+  LfoWaveform lfoToSet = currentLfoWaveform;
+};

@@ -1,6 +1,6 @@
 #include "EffectChain.h"
 
-#include "DSPs/Distortion.h"
+#include "DSPs/DistortionBase.h"
 #include "DSPs/Tremolo.h"
 
 namespace
@@ -91,9 +91,9 @@ std::unique_ptr<IEffectModule> EffectChain::createEffect(EffectType type) const
 {
     switch (type)
     {
-        case EffectType::distortion:
+        case EffectType::distortionBase:
         {
-            auto distortion = std::make_unique<Distortion>();
+            auto distortion = std::make_unique<DistortionBase>();
             distortion->setDrive(defaultDrive);
             distortion->setMix(defaultMix);
             return distortion;
@@ -101,9 +101,10 @@ std::unique_ptr<IEffectModule> EffectChain::createEffect(EffectType type) const
 
         case EffectType::tremolo: {
             auto tremolo = std::make_unique<Tremolo>();
-            tremolo->setModulationRate(5.0f);
+            tremolo->setModulationRate(20.0f);
             tremolo->setModulationDepth(0.4f);
-            tremolo->setGainRate(0.f);
+            tremolo->setGainRate(10.f);
+            tremolo->setLfoWaveform(Tremolo::LfoWaveform::triangle);
             return tremolo;
         }
     }

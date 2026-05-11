@@ -8,7 +8,7 @@ class EffectChain
 public:
     enum class EffectType
     {
-        distortion,
+        distortionBase,
         tremolo
     };
 
