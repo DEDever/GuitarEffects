@@ -1,6 +1,8 @@
 #include "EffectChain.h"
 
+#include "DSPs/DAFXdistortion.h"
 #include "DSPs/DistortionBase.h"
+#include "DSPs/FuzeFace.h"
 #include "DSPs/Tremolo.h"
 
 namespace
@@ -106,6 +108,16 @@ std::unique_ptr<IEffectModule> EffectChain::createEffect(EffectType type) const
             tremolo->setGainRate(10.f);
             tremolo->setLfoWaveform(Tremolo::LfoWaveform::triangle);
             return tremolo;
+        }
+
+        case EffectType::DAFXdistortion: {
+            auto distortion = std::make_unique<DAFXdistortion>();
+            return distortion;
+        }
+
+        case EffectType::Fuze: {
+            auto fuze = std::make_unique<FuzeFace>();
+            return fuze;
         }
     }
 

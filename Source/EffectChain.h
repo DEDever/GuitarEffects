@@ -9,7 +9,9 @@ public:
     enum class EffectType
     {
         distortionBase,
-        tremolo
+        tremolo,
+        DAFXdistortion,
+        Fuze
     };
 
     struct EffectSlot
