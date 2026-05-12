@@ -3,6 +3,7 @@
 #include "DSPs/DAFXdistortion.h"
 #include "DSPs/DistortionBase.h"
 #include "DSPs/FuzeFace.h"
+#include "DSPs/NoiseGate.h"
 #include "DSPs/Tremolo.h"
 
 namespace
@@ -118,6 +119,11 @@ std::unique_ptr<IEffectModule> EffectChain::createEffect(EffectType type) const
         case EffectType::Fuze: {
             auto fuze = std::make_unique<FuzeFace>();
             return fuze;
+        }
+
+        case EffectType::NoiseGate: {
+            auto gate = std::make_unique<NoiseGate>();
+            return gate;
         }
     }
 

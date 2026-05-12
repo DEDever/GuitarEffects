@@ -12,8 +12,7 @@ AudioPluginAudioProcessor::AudioPluginAudioProcessor()
                       #endif
                        )
 {
-    effectChain.addEffect(EffectChain::EffectType::distortionBase);
-    effectChain.addEffect(EffectChain::EffectType::tremolo);
+    effectChain.addEffect(EffectChain::EffectType::NoiseGate);
 }
 
 AudioPluginAudioProcessor::~AudioPluginAudioProcessor()

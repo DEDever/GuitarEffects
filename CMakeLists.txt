@@ -46,6 +46,9 @@ target_sources(GuitarEffects
         Source/DSPs/IEffectModule.h
         Source/DSPs/Tremolo.h
         Source/DSPs/DistortionBase.h
+        Source/DSPs/DAFXdistortion.h
+        Source/DSPs/FuzeFace.h
+        Source/DSPs/NoiseGate.h
 )
 
 # =========================

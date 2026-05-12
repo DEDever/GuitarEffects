@@ -11,7 +11,8 @@ public:
         distortionBase,
         tremolo,
         DAFXdistortion,
-        Fuze
+        Fuze,
+        NoiseGate
     };
 
     struct EffectSlot

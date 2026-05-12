@@ -59,7 +59,7 @@ public:
 
       const auto lfoValue = getNextLfoValue();
       const auto unipolarLfo = 0.5f * (lfoValue + 1.0f);   // [0, 1]
-      const auto depth = 0.8f;             // or modulationDepth.getNextValue()
+      const auto depth = 0.5f;             // or modulationDepth.getNextValue()
 
       const auto modulationValue = (1.0f - depth) + depth * unipolarLfo;
       // const auto modulationValue = modulationDepth.getNextValue() * lfoValue + 1.0f ;
