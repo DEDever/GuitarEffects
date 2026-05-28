@@ -1,7 +1,7 @@
 #pragma once
 
-#include "DSPs/IEffectModule.h"
-#include "ProjectIncludes.h"
+#include "../DSPs/Interfaces/IEffectModule.h"
+#include "../../ProjectIncludes.h"
 
 class EffectChain
 {

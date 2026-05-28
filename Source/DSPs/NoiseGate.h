@@ -1,8 +1,8 @@
 #pragma once
 
 #include <juce_audio_basics/juce_audio_basics.h>
-#include "IEffectModule.h"
-#include "../ProjectIncludes.h"
+#include "Interfaces/IEffectModule.h"
+#include "../../ProjectIncludes.h"
 #include <cmath>
 #include <vector>
 

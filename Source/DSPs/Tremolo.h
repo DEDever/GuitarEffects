@@ -1,7 +1,7 @@
 #pragma once
 
-#include "IEffectModule.h"
-#include "../ProjectIncludes.h"
+#include "Interfaces/IEffectModule.h"
+#include "../../ProjectIncludes.h"
 
 
 class Tremolo final : public IEffectModule {

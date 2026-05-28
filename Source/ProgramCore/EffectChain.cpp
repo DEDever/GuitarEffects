@@ -1,10 +1,10 @@
 #include "EffectChain.h"
 
-#include "DSPs/DAFXdistortion.h"
-#include "DSPs/DistortionBase.h"
-#include "DSPs/FuzeFace.h"
-#include "DSPs/NoiseGate.h"
-#include "DSPs/Tremolo.h"
+#include "../DSPs/DAFXdistortion.h"
+#include "../DSPs/DistortionBase.h"
+#include "../DSPs/FuzeFace.h"
+#include "../DSPs/NoiseGate.h"
+#include "../DSPs/Tremolo.h"
 
 namespace
 {

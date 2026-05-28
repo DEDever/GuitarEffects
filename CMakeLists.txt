@@ -41,9 +41,9 @@ target_sources(GuitarEffects
         Source/PluginProcessor.h
         Source/PluginEditor.cpp
         Source/PluginEditor.h
-        Source/EffectChain.cpp
-        Source/EffectChain.h
-        Source/DSPs/IEffectModule.h
+        Source/ProgramCore/EffectChain.cpp
+        Source/ProgramCore/EffectChain.h
+        Source/DSPs/Interfaces/IEffectModule.h
         Source/DSPs/Tremolo.h
         Source/DSPs/DistortionBase.h
         Source/DSPs/DAFXdistortion.h

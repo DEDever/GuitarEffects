@@ -1,4 +1,4 @@
-#include "EffectModuleProcessor.h"
+#include "../EffectModuleProcessor.h"
 
 EffectModuleProcessor::EffectModuleProcessor(std::unique_ptr<IEffectModule> moduleToWrap)
     : juce::AudioProcessor(BusesProperties()

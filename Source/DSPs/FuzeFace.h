@@ -1,8 +1,8 @@
 #pragma once
 #include <juce_dsp/juce_dsp.h>
 #include <cmath>
-#include "IEffectModule.h"
-#include "../ProjectIncludes.h"
+#include "Interfaces/IEffectModule.h"
+#include "../../ProjectIncludes.h"
 
 class FuzeFace final : public IEffectModule
 {

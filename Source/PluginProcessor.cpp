@@ -12,7 +12,7 @@ AudioPluginAudioProcessor::AudioPluginAudioProcessor()
                       #endif
                        )
 {
-    effectChain.addEffect(EffectChain::EffectType::NoiseGate);
+    effectChain.addEffect(EffectChain::EffectType::distortionBase);
 }
 
 AudioPluginAudioProcessor::~AudioPluginAudioProcessor()
