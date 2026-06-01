@@ -5,11 +5,19 @@
 #include "../DSPs/FuzeFace.h"
 #include "../DSPs/NoiseGate.h"
 #include "../DSPs/Tremolo.h"
+#include "../DSPs/Empty.h"
 
 namespace
 {
 constexpr auto defaultDrive = 5.0f;
 constexpr auto defaultMix = 1.0f;
+}
+
+EffectChain::EffectChain() {
+    addEffect(EffectType::Empty);
+    addEffect(EffectType::Empty);
+    addEffect(EffectType::Empty);
+
 }
 
 void EffectChain::prepare(double sampleRate, int samplesPerBlock, int numChannels)
@@ -48,6 +56,17 @@ void EffectChain::addEffect(EffectType type)
 
     prepareEffect(*module);
     effects.push_back({ type, std::move(module) });
+}
+
+void EffectChain::addEffect(EffectType type, int index)
+{
+    auto module = createEffect(type);
+
+    if (module == nullptr)
+        return;
+
+    prepareEffect(*module);
+    effects.at(index) = {type, std::move(module)};
 }
 
 void EffectChain::removeEffect(int index)
@@ -104,8 +123,8 @@ std::unique_ptr<IEffectModule> EffectChain::createEffect(EffectType type) const
 
         case EffectType::tremolo: {
             auto tremolo = std::make_unique<Tremolo>();
-            tremolo->setModulationRate(20.0f);
-            tremolo->setModulationDepth(0.4f);
+            tremolo->setModulationRate(5.0f);
+            tremolo->setModulationDepth(0.6f);
             tremolo->setGainRate(10.f);
             tremolo->setLfoWaveform(Tremolo::LfoWaveform::triangle);
             return tremolo;
@@ -124,6 +143,10 @@ std::unique_ptr<IEffectModule> EffectChain::createEffect(EffectType type) const
         case EffectType::NoiseGate: {
             auto gate = std::make_unique<NoiseGate>();
             return gate;
+        }
+        case EffectType::Empty: {
+            auto emptySlot = std::make_unique<Empty>();
+            return emptySlot;
         }
     }
 

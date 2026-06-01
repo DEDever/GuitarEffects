@@ -10,8 +10,13 @@ public:
     sine = 0,
     triangle = 1,
   };
-  Tremolo() {}
+  Tremolo() {
+    gainSmoothed.setCurrentAndTargetValue(1.f);
+    modulationDepth.setCurrentAndTargetValue(0.4f);
+  }
   juce::String getName() const override { return "Tremolo"; }
+
+
 
   void prepare(double sampleRate, int expectedMaxFramesPerBlock, int numChannels) override {
     const juce::dsp::ProcessSpec processSpec {
@@ -24,10 +29,6 @@ public:
       lfo.prepare(processSpec);
     }
 
-    gainSmoothed.reset(sampleRate, 0.02); // 20 ms smoothing
-    modulationDepth.reset(sampleRate, 0.02);
-    gainSmoothed.setCurrentAndTargetValue(1.f);
-    modulationDepth.setCurrentAndTargetValue(0.f);
 
   }
 
@@ -57,11 +58,10 @@ public:
     // for each frame
     for (const auto frameIndex : std::views::iota(0, buffer.getNumSamples())) {
 
-      const auto lfoValue = getNextLfoValue();
-      const auto unipolarLfo = 0.5f * (lfoValue + 1.0f);   // [0, 1]
-      const auto depth = 0.5f;             // or modulationDepth.getNextValue()
+      const auto lfoValue = getNextLfoValue();  // [0, 1]
+      const auto depth = modulationDepth.getNextValue();             // or modulationDepth.getNextValue()
 
-      const auto modulationValue = (1.0f - depth) + depth * unipolarLfo;
+      const auto modulationValue = (1.0f - depth) + depth * lfoValue;
       // const auto modulationValue = modulationDepth.getNextValue() * lfoValue + 1.0f ;
       const auto gain = gainSmoothed.getNextValue();
 

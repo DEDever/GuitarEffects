@@ -12,7 +12,8 @@ public:
         tremolo,
         DAFXdistortion,
         Fuze,
-        NoiseGate
+        NoiseGate,
+        Empty
     };
 
     struct EffectSlot
@@ -22,11 +23,14 @@ public:
         bool bypassed = false;
     };
 
+    EffectChain();
+
     void prepare(double sampleRate, int samplesPerBlock, int numChannels);
     void process(juce::AudioBuffer<float>& buffer);
     void reset();
 
     void addEffect(EffectType type);
+    void addEffect(EffectType type, int index);
     void removeEffect(int index);
     void moveEffect(int fromIndex, int toIndex);
     void setBypassed(int index, bool shouldBeBypassed);
