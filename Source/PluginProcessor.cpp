@@ -12,9 +12,8 @@ AudioPluginAudioProcessor::AudioPluginAudioProcessor()
                       #endif
                        )
 {
-    effectChain.addEffect(EffectChain::EffectType::tremolo, 0);
-    effectChain.addEffect(EffectChain::EffectType::Empty, 0);
-    effectChain.addEffect(EffectChain::EffectType::distortionBase, 0);
+    effectChain.addEffect(EffectChain::EffectType::NoiseGate, 0);
+    effectChain.addEffect(EffectChain::EffectType::distortionBase, 1);
 }
 
 AudioPluginAudioProcessor::~AudioPluginAudioProcessor()
@@ -168,6 +167,24 @@ void AudioPluginAudioProcessor::setStateInformation (const void* data, int sizeI
     // You should use this method to restore your parameters from this memory block,
     // whose contents will have been created by the getStateInformation() call.
     juce::ignoreUnused (data, sizeInBytes);
+}
+
+juce::String AudioPluginAudioProcessor::getEffectSlotName (int index) const
+{
+    if (! juce::isPositiveAndBelow(index, effectChain.getNumEffects()))
+        return "Empty";
+
+    const auto& slot = effectChain.getEffects()[static_cast<size_t>(index)];
+
+    if (slot.module == nullptr)
+        return "Empty";
+
+    return slot.module->getName();
+}
+
+int AudioPluginAudioProcessor::getEffectSlotCount() const
+{
+    return effectChain.getNumEffects();
 }
 
 //==============================================================================

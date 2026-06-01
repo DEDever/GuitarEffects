@@ -43,6 +43,9 @@ public:
     void getStateInformation (juce::MemoryBlock& destData) override;
     void setStateInformation (const void* data, int sizeInBytes) override;
 
+    [[nodiscard]] juce::String getEffectSlotName (int index) const;
+    [[nodiscard]] int getEffectSlotCount() const;
+
 private:
     EffectChain effectChain;
     //==============================================================================
