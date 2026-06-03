@@ -45,6 +45,9 @@ public:
 
     [[nodiscard]] juce::String getEffectSlotName (int index) const;
     [[nodiscard]] int getEffectSlotCount() const;
+    void setEffectSlotType (int index, EffectChain::EffectType type);
+    [[nodiscard]] EffectChain::EffectType getEffectSlotType (int index) const;
+    [[nodiscard]] static juce::String getEffectTypeName (EffectChain::EffectType type);
 
 private:
     EffectChain effectChain;

@@ -10,11 +10,14 @@ AudioPluginAudioProcessorEditor::AudioPluginAudioProcessorEditor (AudioPluginAud
         auto& label = effectSlotLabels[static_cast<size_t> (index)];
         label.setJustificationType (juce::Justification::centredLeft);
         label.setColour (juce::Label::textColourId, juce::Colours::white);
+        label.setText (juce::String ("Slot ") + juce::String (index + 1), juce::dontSendNotification);
         addAndMakeVisible (label);
+
+        initialiseEffectSlotSelector (index);
     }
 
-    updateEffectSlotLabels();
-    setSize (400, 220);
+    updateEffectSlotSelectors();
+    setSize (400, 260);
 }
 
 AudioPluginAudioProcessorEditor::~AudioPluginAudioProcessorEditor()
@@ -36,27 +39,45 @@ void AudioPluginAudioProcessorEditor::resized()
     auto area = getLocalBounds().reduced (20);
     area.removeFromTop (52);
 
+    constexpr auto labelWidth = 60;
     constexpr auto slotHeight = 44;
     constexpr auto slotGap = 8;
 
-    for (auto& label : effectSlotLabels)
+    for (auto index = 0; index < static_cast<int> (effectSlotLabels.size()); ++index)
     {
-        label.setBounds (area.removeFromTop (slotHeight));
+        auto row = area.removeFromTop (slotHeight);
+        effectSlotLabels[static_cast<size_t> (index)].setBounds (row.removeFromLeft (labelWidth));
+        row.removeFromLeft (12);
+        effectSlotSelectors[static_cast<size_t> (index)].setBounds (row);
         area.removeFromTop (slotGap);
     }
 }
 
-void AudioPluginAudioProcessorEditor::updateEffectSlotLabels()
+void AudioPluginAudioProcessorEditor::initialiseEffectSlotSelector (int index)
 {
-    for (auto index = 0; index < static_cast<int> (effectSlotLabels.size()); ++index)
+    auto& selector = effectSlotSelectors[static_cast<size_t> (index)];
+    selector.addItem (AudioPluginAudioProcessor::getEffectTypeName (EffectChain::EffectType::Empty), static_cast<int> (EffectChain::EffectType::Empty) + 1);
+    selector.addItem (AudioPluginAudioProcessor::getEffectTypeName (EffectChain::EffectType::distortionBase), static_cast<int> (EffectChain::EffectType::distortionBase) + 1);
+    selector.addItem (AudioPluginAudioProcessor::getEffectTypeName (EffectChain::EffectType::tremolo), static_cast<int> (EffectChain::EffectType::tremolo) + 1);
+    selector.addItem (AudioPluginAudioProcessor::getEffectTypeName (EffectChain::EffectType::DAFXdistortion), static_cast<int> (EffectChain::EffectType::DAFXdistortion) + 1);
+    selector.addItem (AudioPluginAudioProcessor::getEffectTypeName (EffectChain::EffectType::Fuze), static_cast<int> (EffectChain::EffectType::Fuze) + 1);
+    selector.addItem (AudioPluginAudioProcessor::getEffectTypeName (EffectChain::EffectType::NoiseGate), static_cast<int> (EffectChain::EffectType::NoiseGate) + 1);
+    selector.onChange = [this, index]
     {
-        auto slotText = juce::String ("Slot ") + juce::String (index + 1) + ": ";
+        const auto selectedId = effectSlotSelectors[static_cast<size_t> (index)].getSelectedId();
 
-        if (index < processorRef.getEffectSlotCount())
-            slotText += processorRef.getEffectSlotName (index);
-        else
-            slotText += "Empty";
+        if (selectedId <= 0)
+            return;
 
-        effectSlotLabels[static_cast<size_t> (index)].setText (slotText, juce::dontSendNotification);
-    }
+        processorRef.setEffectSlotType (index, static_cast<EffectChain::EffectType> (selectedId - 1));
+        updateEffectSlotSelectors();
+    };
+    addAndMakeVisible (selector);
+}
+
+void AudioPluginAudioProcessorEditor::updateEffectSlotSelectors()
+{
+    for (auto index = 0; index < static_cast<int> (effectSlotSelectors.size()); ++index)
+        effectSlotSelectors[static_cast<size_t> (index)].setSelectedId (static_cast<int> (processorRef.getEffectSlotType (index)) + 1,
+                                                                        juce::dontSendNotification);
 }

@@ -187,6 +187,38 @@ int AudioPluginAudioProcessor::getEffectSlotCount() const
     return effectChain.getNumEffects();
 }
 
+void AudioPluginAudioProcessor::setEffectSlotType (int index, EffectChain::EffectType type)
+{
+    if (! juce::isPositiveAndBelow(index, effectChain.getNumEffects()))
+        return;
+
+    effectChain.addEffect(type, index);
+}
+
+EffectChain::EffectType AudioPluginAudioProcessor::getEffectSlotType (int index) const
+{
+    if (! juce::isPositiveAndBelow(index, effectChain.getNumEffects()))
+        return EffectChain::EffectType::Empty;
+
+    return effectChain.getEffects()[static_cast<size_t>(index)].type;
+}
+
+juce::String AudioPluginAudioProcessor::getEffectTypeName (EffectChain::EffectType type)
+{
+    switch (type)
+    {
+        case EffectChain::EffectType::distortionBase: return "DistortionBase";
+        case EffectChain::EffectType::tremolo: return "Tremolo";
+        case EffectChain::EffectType::DAFXdistortion: return "DistortionDAFX";
+        case EffectChain::EffectType::Fuze: return "FuzeFace";
+        case EffectChain::EffectType::NoiseGate: return "NoiseGate";
+        case EffectChain::EffectType::Empty: return "Empty";
+    }
+
+    jassertfalse;
+    return "Empty";
+}
+
 //==============================================================================
 // This creates new instances of the plugin..
 juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter()
