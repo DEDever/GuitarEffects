@@ -36,6 +36,7 @@ public:
     void setBypassed(int index, bool shouldBeBypassed);
 
     [[nodiscard]] int getNumEffects() const;
+    [[nodiscard]] std::vector<EffectSlot>& getEffects();
     [[nodiscard]] const std::vector<EffectSlot>& getEffects() const;
 
 private:

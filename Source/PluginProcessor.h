@@ -1,6 +1,7 @@
 #pragma once
 
 #include "ProgramCore/EffectChain.h"
+#include "ProgramCore/EffectSlotState.h"
 #include <juce_audio_processors/juce_audio_processors.h>
 
 //==============================================================================
@@ -43,14 +44,12 @@ public:
     void getStateInformation (juce::MemoryBlock& destData) override;
     void setStateInformation (const void* data, int sizeInBytes) override;
 
-    [[nodiscard]] juce::String getEffectSlotName (int index) const;
-    [[nodiscard]] int getEffectSlotCount() const;
-    void setEffectSlotType (int index, EffectChain::EffectType type);
-    [[nodiscard]] EffectChain::EffectType getEffectSlotType (int index) const;
-    [[nodiscard]] static juce::String getEffectTypeName (EffectChain::EffectType type);
+    [[nodiscard]] EffectSlotState& getEffectSlotState();
+    [[nodiscard]] const EffectSlotState& getEffectSlotState() const;
 
 private:
     EffectChain effectChain;
+    EffectSlotState effectSlotState { effectChain };
     //==============================================================================
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (AudioPluginAudioProcessor)
 };

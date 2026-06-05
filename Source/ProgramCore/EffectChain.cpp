@@ -104,6 +104,11 @@ int EffectChain::getNumEffects() const
     return static_cast<int>(effects.size());
 }
 
+std::vector<EffectChain::EffectSlot>& EffectChain::getEffects()
+{
+    return effects;
+}
+
 const std::vector<EffectChain::EffectSlot>& EffectChain::getEffects() const
 {
     return effects;

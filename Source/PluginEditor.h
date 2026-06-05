@@ -18,12 +18,18 @@ public:
 private:
     void initialiseEffectSlotSelector (int index);
     void updateEffectSlotSelectors();
+    void initialiseControls (int index);
+    void updateControls();
 
     // This reference is provided as a quick way for your editor to
     // access the processor object that created it.
     AudioPluginAudioProcessor& processorRef;
     std::array<juce::Label, 3> effectSlotLabels;
     std::array<juce::ComboBox, 3> effectSlotSelectors;
+    std::array<juce::Label, 3> driveLabels;
+    std::array<juce::Slider, 3> driveSliders;
+    std::array<juce::Label, 3> mixLabels;
+    std::array<juce::Slider, 3> mixSliders;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (AudioPluginAudioProcessorEditor)
 };

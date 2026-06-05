@@ -1,10 +1,12 @@
 #pragma once
 
 #include "Interfaces/IEffectModule.h"
+#include "Interfaces/IHasDrive.h"
+#include "Interfaces/IHasMix.h"
 #include "../../ProjectIncludes.h"
 #include <cmath>
 
-class DAFXdistortion final : public IEffectModule
+class DAFXdistortion final : public IEffectModule, public IHasDrive, public IHasMix
 {
 public:
     juce::String getName() const override
@@ -53,12 +55,20 @@ public:
     {
     }
 
-    void setDrive(float newDrive)
+    float getDrive() const override {
+        return drive;
+    }
+
+    void setDrive(float newDrive) override
     {
         drive = juce::jlimit(1.0f, 20.0f, newDrive);
     }
 
-    void setMix(float newMix)
+    float getMix() const override {
+        return mix;
+    }
+
+    void setMix(float newMix) override
     {
         mix = juce::jlimit(0.0f, 1.0f, newMix);
     }
