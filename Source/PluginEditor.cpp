@@ -87,6 +87,23 @@ void AudioPluginAudioProcessorEditor::resized()
             mixSliders[static_cast<size_t> (index)].setBounds ({});
         }
 
+        if (effectSlotState.slotHasGain (index) && effectSlotState.slotHasMix (index)
+            || effectSlotState.slotHasDrive (index))
+            area.removeFromTop (parameterGap);
+
+        if (effectSlotState.slotHasGain (index))
+        {
+            auto gainRow = area.removeFromTop (parameterRowHeight);
+            gainRow.removeFromLeft (labelWidth + 12);
+            gainLabels[static_cast<size_t> (index)].setBounds (gainRow.removeFromLeft (parameterLabelWidth));
+            gainSliders[static_cast<size_t> (index)].setBounds (gainRow);
+        }
+        else
+        {
+            gainLabels[static_cast<size_t> (index)].setBounds ({});
+            gainSliders[static_cast<size_t> (index)].setBounds ({});
+        }
+
         area.removeFromTop (slotGap);
     }
 }
@@ -130,6 +147,7 @@ void AudioPluginAudioProcessorEditor::updateEffectSlotSelectors()
 
 void AudioPluginAudioProcessorEditor::initialiseControls (int index)
 {
+
     auto& driveLabel = driveLabels[static_cast<size_t> (index)];
     driveLabel.setText ("Drive", juce::dontSendNotification);
     driveLabel.setJustificationType (juce::Justification::centredLeft);
@@ -161,6 +179,23 @@ void AudioPluginAudioProcessorEditor::initialiseControls (int index)
         processorRef.getEffectSlotState().setMix (index, static_cast<float> (mixSliders[static_cast<size_t> (index)].getValue()));
     };
     addAndMakeVisible (mixSlider);
+
+
+    auto& gainLabel = gainLabels[static_cast<size_t> (index)];
+    gainLabel.setText("Gain", juce::dontSendNotification);
+    gainLabel.setJustificationType(juce::Justification::centredLeft);
+    gainLabel.setColour(juce::Label::textColourId, juce::Colours::white);
+    addAndMakeVisible (gainLabel);
+
+    auto& gainSlider = gainSliders[static_cast<size_t> (index)];
+    gainSlider.setSliderStyle (juce::Slider::SliderStyle::LinearHorizontal);
+    gainSlider.setTextBoxStyle(juce::Slider::TextBoxRight, false, 60, 20);
+    gainSlider.setRange(-12.f, 12.f, 0.1f);
+    gainSlider.onValueChange = [this, index]
+    {
+        processorRef.getEffectSlotState().setGain (index, static_cast<float> (gainSliders[static_cast<size_t> (index)].getValue()));
+    };
+    addAndMakeVisible (gainSlider);
 }
 
 void AudioPluginAudioProcessorEditor::updateControls()
@@ -171,17 +206,23 @@ void AudioPluginAudioProcessorEditor::updateControls()
     {
         const auto driveVisible = effectSlotState.slotHasDrive (index);
         const auto mixVisible = effectSlotState.slotHasMix (index);
+        const auto gainVisible = effectSlotState.slotHasGain (index);
 
         driveLabels[static_cast<size_t> (index)].setVisible (driveVisible);
         driveSliders[static_cast<size_t> (index)].setVisible (driveVisible);
         mixLabels[static_cast<size_t> (index)].setVisible (mixVisible);
         mixSliders[static_cast<size_t> (index)].setVisible (mixVisible);
+        gainLabels[static_cast<size_t> (index)].setVisible (gainVisible);
+        gainSliders[static_cast<size_t> (index)].setVisible (gainVisible);
 
         if (driveVisible)
             driveSliders[static_cast<size_t> (index)].setValue (effectSlotState.getDrive (index), juce::dontSendNotification);
 
         if (mixVisible)
             mixSliders[static_cast<size_t> (index)].setValue (effectSlotState.getMix (index), juce::dontSendNotification);
+
+        if (gainVisible)
+            gainSliders[static_cast<size_t> (index)].setValue(effectSlotState.getGain(index), juce::dontSendNotification);
     }
 
     resized();

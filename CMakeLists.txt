@@ -48,6 +48,7 @@ target_sources(GuitarEffects
         Source/DSPs/Interfaces/IEffectModule.h
         Source/DSPs/Interfaces/IHasDrive.h
         Source/DSPs/Interfaces/IHasMix.h
+        Source/DSPs/Interfaces/IHasGain.h
         Source/DSPs/Tremolo.h
         Source/DSPs/DistortionBase.h
         Source/DSPs/DAFXdistortion.h

@@ -14,12 +14,18 @@ public:
     [[nodiscard]] static juce::String getEffectTypeName(EffectChain::EffectType type);
 
     [[nodiscard]] bool slotUsesDistortionBase(int index) const;
+    // HAS
     [[nodiscard]] bool slotHasDrive(int index) const;
-    [[nodiscard]] float getDrive(int index) const;
-    void setDrive(int index, float newDrive);
     [[nodiscard]] bool slotHasMix(int index) const;
+    [[nodiscard]] bool slotHasGain(int index) const;
+    // GET
+    [[nodiscard]] float getDrive(int index) const;
     [[nodiscard]] float getMix(int index) const;
+    [[nodiscard]] float getGain(int index) const;
+    // SET
+    void setDrive(int index, float newDrive);
     void setMix(int index, float newMix);
+    void setGain(int index, float newGain);
 
 private:
     [[nodiscard]] bool isValidSlotIndex(int index) const;

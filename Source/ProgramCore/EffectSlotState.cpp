@@ -2,6 +2,7 @@
 
 #include "../DSPs/DistortionBase.h"
 #include "../DSPs/Interfaces/IHasDrive.h"
+#include "../DSPs/Interfaces/IHasGain.h"
 #include "../DSPs/Interfaces/IHasMix.h"
 
 EffectSlotState::EffectSlotState(EffectChain& effectChainToControl)
@@ -64,6 +65,8 @@ bool EffectSlotState::slotUsesDistortionBase(int index) const
     return getEffectSlotType(index) == EffectChain::EffectType::distortionBase;
 }
 
+// SLOT HAS
+
 bool EffectSlotState::slotHasDrive(int index) const
 {
     if (! isValidSlotIndex(index))
@@ -73,6 +76,24 @@ bool EffectSlotState::slotHasDrive(int index) const
     return dynamic_cast<const IHasDrive*>(slot.module.get()) != nullptr;
 }
 
+bool EffectSlotState::slotHasMix(int index) const
+{
+    if (! isValidSlotIndex(index))
+        return false;
+
+    const auto& slot = effectChain.getEffects()[static_cast<size_t>(index)];
+    return dynamic_cast<const IHasMix*>(slot.module.get()) != nullptr;
+}
+
+bool EffectSlotState::slotHasGain(int index) const {
+    if (! isValidSlotIndex(index))
+        return false;
+
+    const auto& slot = effectChain.getEffects()[static_cast<size_t>(index)];
+    return dynamic_cast<const IHasGain*>(slot.module.get()) != nullptr;
+}
+
+// GET
 float EffectSlotState::getDrive(int index) const
 {
     if (! slotHasDrive(index))
@@ -87,14 +108,6 @@ float EffectSlotState::getDrive(int index) const
     return driveEffect->getDrive();
 }
 
-bool EffectSlotState::slotHasMix(int index) const
-{
-    if (! isValidSlotIndex(index))
-        return false;
-
-    const auto& slot = effectChain.getEffects()[static_cast<size_t>(index)];
-    return dynamic_cast<const IHasMix*>(slot.module.get()) != nullptr;
-}
 
 float EffectSlotState::getMix(int index) const
 {
@@ -109,6 +122,21 @@ float EffectSlotState::getMix(int index) const
 
     return mixEffect->getMix();
 }
+
+float EffectSlotState::getGain(int index) const {
+    if (! slotHasGain(index))
+        return 1.0f;
+
+    const auto& slot = effectChain.getEffects()[static_cast<size_t>(index)];
+    const auto gain = dynamic_cast<const IHasGain*>(slot.module.get());
+
+    if (gain == nullptr)
+        return 1.0f;
+
+    return gain->getGain();
+}
+
+// SET
 
 void EffectSlotState::setDrive(int index, float newDrive)
 {
@@ -136,6 +164,22 @@ void EffectSlotState::setMix(int index, float newMix)
         return;
 
     mixEffect->setMix(newMix);
+}
+
+
+
+
+void EffectSlotState::setGain(int index, float newGain) {
+    if (! slotHasGain(index))
+        return;
+    auto& slot = effectChain.getEffects()[static_cast<size_t>(index)];
+    auto* gain = dynamic_cast<IHasGain*>(slot.module.get());
+
+    if (gain == nullptr)
+        return;
+
+    gain->setGain(newGain);
+
 }
 
 bool EffectSlotState::isValidSlotIndex(int index) const

@@ -30,6 +30,8 @@ private:
     std::array<juce::Slider, 3> driveSliders;
     std::array<juce::Label, 3> mixLabels;
     std::array<juce::Slider, 3> mixSliders;
+    std::array<juce::Label, 3> gainLabels;
+    std::array<juce::Slider, 3> gainSliders;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (AudioPluginAudioProcessorEditor)
 };
