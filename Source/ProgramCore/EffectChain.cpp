@@ -129,7 +129,7 @@ std::unique_ptr<IEffectModule> EffectChain::createEffect(EffectType type) const
         case EffectType::tremolo: {
             auto tremolo = std::make_unique<Tremolo>();
             tremolo->setModulationRate(5.0f);
-            tremolo->setModulationDepth(0.6f);
+            tremolo->setDepth(0.6f);
             tremolo->setGain(10.f);
             tremolo->setLfoWaveform(Tremolo::LfoWaveform::triangle);
             return tremolo;

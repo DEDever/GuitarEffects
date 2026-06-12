@@ -18,14 +18,17 @@ public:
     [[nodiscard]] bool slotHasDrive(int index) const;
     [[nodiscard]] bool slotHasMix(int index) const;
     [[nodiscard]] bool slotHasGain(int index) const;
+    [[nodiscard]] bool slotHasDepth(int index) const;
     // GET
     [[nodiscard]] float getDrive(int index) const;
     [[nodiscard]] float getMix(int index) const;
     [[nodiscard]] float getGain(int index) const;
+    [[nodiscard]] float getDepth(int index) const;
     // SET
     void setDrive(int index, float newDrive);
     void setMix(int index, float newMix);
     void setGain(int index, float newGain);
+    void setDepth(int index, float newGain);
 
 private:
     [[nodiscard]] bool isValidSlotIndex(int index) const;

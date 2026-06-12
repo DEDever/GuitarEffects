@@ -104,6 +104,23 @@ void AudioPluginAudioProcessorEditor::resized()
             gainSliders[static_cast<size_t> (index)].setBounds ({});
         }
 
+        if (effectSlotState.slotHasDepth (index) && effectSlotState.slotHasMix (index)
+            || effectSlotState.slotHasDrive (index) || effectSlotState.slotHasGain (index))
+            area.removeFromTop (parameterGap);
+
+        if (effectSlotState.slotHasDepth (index))
+        {
+            auto depthRow = area.removeFromTop (parameterRowHeight);
+            depthRow.removeFromLeft (labelWidth + 12);
+            depthLabels[static_cast<size_t> (index)].setBounds (depthRow.removeFromLeft (parameterLabelWidth));
+            depthSliders[static_cast<size_t> (index)].setBounds (depthRow);
+        }
+        else
+        {
+            depthLabels[static_cast<size_t> (index)].setBounds ({});
+            depthSliders[static_cast<size_t> (index)].setBounds ({});
+        }
+
         area.removeFromTop (slotGap);
     }
 }
@@ -196,6 +213,22 @@ void AudioPluginAudioProcessorEditor::initialiseControls (int index)
         processorRef.getEffectSlotState().setGain (index, static_cast<float> (gainSliders[static_cast<size_t> (index)].getValue()));
     };
     addAndMakeVisible (gainSlider);
+
+    auto& depthLabel = depthLabels[static_cast<size_t> (index)];
+    depthLabel.setText("Depth", juce::dontSendNotification);
+    depthLabel.setJustificationType(juce::Justification::centredLeft);
+    depthLabel.setColour(juce::Label::textColourId, juce::Colours::white);
+    addAndMakeVisible (depthLabel);
+
+    auto& depthSlider = depthSliders[static_cast<size_t> (index)];
+    depthSlider.setSliderStyle (juce::Slider::SliderStyle::LinearHorizontal);
+    depthSlider.setTextBoxStyle(juce::Slider::TextBoxRight, false, 60, 20);
+    depthSlider.setRange(0.f, 1.f, 0.1f);
+    depthSlider.onValueChange = [this, index]
+    {
+        processorRef.getEffectSlotState().setDepth (index, static_cast<float> (depthSliders[static_cast<size_t> (index)].getValue()));
+    };
+    addAndMakeVisible (depthSlider);
 }
 
 void AudioPluginAudioProcessorEditor::updateControls()
@@ -207,6 +240,7 @@ void AudioPluginAudioProcessorEditor::updateControls()
         const auto driveVisible = effectSlotState.slotHasDrive (index);
         const auto mixVisible = effectSlotState.slotHasMix (index);
         const auto gainVisible = effectSlotState.slotHasGain (index);
+        const auto depthVisible = effectSlotState.slotHasDepth (index);
 
         driveLabels[static_cast<size_t> (index)].setVisible (driveVisible);
         driveSliders[static_cast<size_t> (index)].setVisible (driveVisible);
@@ -214,6 +248,8 @@ void AudioPluginAudioProcessorEditor::updateControls()
         mixSliders[static_cast<size_t> (index)].setVisible (mixVisible);
         gainLabels[static_cast<size_t> (index)].setVisible (gainVisible);
         gainSliders[static_cast<size_t> (index)].setVisible (gainVisible);
+        depthLabels[static_cast<size_t> (index)].setVisible (depthVisible);
+        depthSliders[static_cast<size_t> (index)].setVisible (depthVisible);
 
         if (driveVisible)
             driveSliders[static_cast<size_t> (index)].setValue (effectSlotState.getDrive (index), juce::dontSendNotification);
@@ -223,6 +259,9 @@ void AudioPluginAudioProcessorEditor::updateControls()
 
         if (gainVisible)
             gainSliders[static_cast<size_t> (index)].setValue(effectSlotState.getGain(index), juce::dontSendNotification);
+
+        if (depthVisible)
+            depthSliders[static_cast<size_t> (index)].setValue(effectSlotState.getDepth(index), juce::dontSendNotification);
     }
 
     resized();

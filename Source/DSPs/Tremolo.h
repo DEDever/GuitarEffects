@@ -2,10 +2,11 @@
 
 #include "Interfaces/IEffectModule.h"
 #include "../../ProjectIncludes.h"
+#include "Interfaces/IHasDepth.h"
 #include "Interfaces/IHasGain.h"
 
 
-class Tremolo final : public IEffectModule, public IHasGain {
+class Tremolo final : public IEffectModule, public IHasGain, public IHasDepth {
 public:
   enum class LfoWaveform : size_t {
     sine = 0,
@@ -54,8 +55,12 @@ public:
     return juce::Decibels::gainToDecibels(gainSmoothed.getCurrentValue());
   }
 
-  void setModulationDepth(float depth) {
+  void setDepth(float depth) override {
     modulationDepth.setTargetValue(depth);
+  }
+
+  float getDepth() const override {
+    return modulationDepth.getCurrentValue();
   }
 
   void process(juce::AudioBuffer<float>& buffer) override {

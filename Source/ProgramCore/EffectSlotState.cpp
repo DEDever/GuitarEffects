@@ -4,6 +4,7 @@
 #include "../DSPs/Interfaces/IHasDrive.h"
 #include "../DSPs/Interfaces/IHasGain.h"
 #include "../DSPs/Interfaces/IHasMix.h"
+#include "../DSPs/Interfaces/IHasDepth.h"
 
 EffectSlotState::EffectSlotState(EffectChain& effectChainToControl)
     : effectChain(effectChainToControl)
@@ -93,6 +94,14 @@ bool EffectSlotState::slotHasGain(int index) const {
     return dynamic_cast<const IHasGain*>(slot.module.get()) != nullptr;
 }
 
+bool EffectSlotState::slotHasDepth(int index) const {
+    if (! isValidSlotIndex(index))
+        return false;
+
+    const auto& slot = effectChain.getEffects()[static_cast<size_t>(index)];
+    return dynamic_cast<const IHasDepth*>(slot.module.get()) != nullptr;
+}
+
 // GET
 float EffectSlotState::getDrive(int index) const
 {
@@ -136,6 +145,18 @@ float EffectSlotState::getGain(int index) const {
     return gain->getGain();
 }
 
+float EffectSlotState::getDepth(int index) const {
+    if (! slotHasDepth(index))
+        return 1.0f;
+
+    const auto& slot = effectChain.getEffects()[static_cast<size_t>(index)];
+    const auto depth = dynamic_cast<const IHasDepth*>(slot.module.get());
+
+    if (depth == nullptr)
+        return 1.0f;
+
+    return depth->getDepth();
+}
 // SET
 
 void EffectSlotState::setDrive(int index, float newDrive)
@@ -166,9 +187,6 @@ void EffectSlotState::setMix(int index, float newMix)
     mixEffect->setMix(newMix);
 }
 
-
-
-
 void EffectSlotState::setGain(int index, float newGain) {
     if (! slotHasGain(index))
         return;
@@ -180,6 +198,19 @@ void EffectSlotState::setGain(int index, float newGain) {
 
     gain->setGain(newGain);
 
+}
+
+void EffectSlotState::setDepth(int index, float newDepth) {
+    if (! slotHasDepth(index))
+        return;
+
+    auto& slot = effectChain.getEffects()[static_cast<size_t>(index)];
+    auto* depth = dynamic_cast<IHasDepth*>(slot.module.get());
+
+    if (depth == nullptr)
+        return;
+
+    depth->setDepth(newDepth);
 }
 
 bool EffectSlotState::isValidSlotIndex(int index) const
