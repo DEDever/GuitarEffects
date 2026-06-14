@@ -41,15 +41,19 @@ target_sources(GuitarEffects
         Source/PluginProcessor.h
         Source/PluginEditor.cpp
         Source/PluginEditor.h
+        Source/PluginStateSerializer.cpp
+        Source/PluginStateSerializer.h
         Source/ProgramCore/EffectChain.cpp
         Source/ProgramCore/EffectChain.h
         Source/ProgramCore/EffectSlotState.cpp
         Source/ProgramCore/EffectSlotState.h
         Source/DSPs/Interfaces/IEffectModule.h
+        Source/DSPs/Interfaces/IHasHoldSamples.h
         Source/DSPs/Interfaces/IHasDrive.h
         Source/DSPs/Interfaces/IHasMix.h
         Source/DSPs/Interfaces/IHasGain.h
         Source/DSPs/Interfaces/IHasLfoWaveform.h
+        Source/DSPs/Interfaces/IHasThresholdDb.h
         Source/DSPs/Tremolo.h
         Source/DSPs/DistortionBase.h
         Source/DSPs/DAFXdistortion.h
