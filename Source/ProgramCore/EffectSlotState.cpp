@@ -5,6 +5,9 @@
 #include "../DSPs/Interfaces/IHasGain.h"
 #include "../DSPs/Interfaces/IHasMix.h"
 #include "../DSPs/Interfaces/IHasDepth.h"
+#include "../DSPs/Interfaces/IHasHoldSamples.h"
+#include "../DSPs/Interfaces/IHasLfoWaveform.h"
+#include "../DSPs/Interfaces/IHasThresholdDb.h"
 
 EffectSlotState::EffectSlotState(EffectChain& effectChainToControl)
     : effectChain(effectChainToControl)
@@ -102,6 +105,33 @@ bool EffectSlotState::slotHasDepth(int index) const {
     return dynamic_cast<const IHasDepth*>(slot.module.get()) != nullptr;
 }
 
+bool EffectSlotState::slotHasLfoWaveform(int index) const
+{
+    if (! isValidSlotIndex(index))
+        return false;
+
+    const auto& slot = effectChain.getEffects()[static_cast<size_t>(index)];
+    return dynamic_cast<const IHasLfoWaveform*>(slot.module.get()) != nullptr;
+}
+
+bool EffectSlotState::slotHasThresholdDb(int index) const
+{
+    if (! isValidSlotIndex(index))
+        return false;
+
+    const auto& slot = effectChain.getEffects()[static_cast<size_t>(index)];
+    return dynamic_cast<const IHasThresholdDb*>(slot.module.get()) != nullptr;
+}
+
+bool EffectSlotState::slotHasHoldSamples(int index) const
+{
+    if (! isValidSlotIndex(index))
+        return false;
+
+    const auto& slot = effectChain.getEffects()[static_cast<size_t>(index)];
+    return dynamic_cast<const IHasHoldSamples*>(slot.module.get()) != nullptr;
+}
+
 // GET
 float EffectSlotState::getDrive(int index) const
 {
@@ -157,6 +187,48 @@ float EffectSlotState::getDepth(int index) const {
 
     return depth->getDepth();
 }
+
+IHasLfoWaveform::LfoWaveform EffectSlotState::getLfoWaveform(int index) const
+{
+    if (! slotHasLfoWaveform(index))
+        return IHasLfoWaveform::LfoWaveform::sine;
+
+    const auto& slot = effectChain.getEffects()[static_cast<size_t>(index)];
+    const auto* lfoWaveform = dynamic_cast<const IHasLfoWaveform*>(slot.module.get());
+
+    if (lfoWaveform == nullptr)
+        return IHasLfoWaveform::LfoWaveform::sine;
+
+    return lfoWaveform->getLfoWaveform();
+}
+
+float EffectSlotState::getThresholdDb(int index) const
+{
+    if (! slotHasThresholdDb(index))
+        return -50.0f;
+
+    const auto& slot = effectChain.getEffects()[static_cast<size_t>(index)];
+    const auto* threshold = dynamic_cast<const IHasThresholdDb*>(slot.module.get());
+
+    if (threshold == nullptr)
+        return -50.0f;
+
+    return threshold->getThresholdDb();
+}
+
+int EffectSlotState::getHoldSamples(int index) const
+{
+    if (! slotHasHoldSamples(index))
+        return 0;
+
+    const auto& slot = effectChain.getEffects()[static_cast<size_t>(index)];
+    const auto* hold = dynamic_cast<const IHasHoldSamples*>(slot.module.get());
+
+    if (hold == nullptr)
+        return 0;
+
+    return hold->getHoldSamples();
+}
 // SET
 
 void EffectSlotState::setDrive(int index, float newDrive)
@@ -211,6 +283,48 @@ void EffectSlotState::setDepth(int index, float newDepth) {
         return;
 
     depth->setDepth(newDepth);
+}
+
+void EffectSlotState::setLfoWaveform(int index, IHasLfoWaveform::LfoWaveform waveform)
+{
+    if (! slotHasLfoWaveform(index))
+        return;
+
+    auto& slot = effectChain.getEffects()[static_cast<size_t>(index)];
+    auto* lfoWaveform = dynamic_cast<IHasLfoWaveform*>(slot.module.get());
+
+    if (lfoWaveform == nullptr)
+        return;
+
+    lfoWaveform->setLfoWaveform(waveform);
+}
+
+void EffectSlotState::setThresholdDb(int index, float thresholdDb)
+{
+    if (! slotHasThresholdDb(index))
+        return;
+
+    auto& slot = effectChain.getEffects()[static_cast<size_t>(index)];
+    auto* threshold = dynamic_cast<IHasThresholdDb*>(slot.module.get());
+
+    if (threshold == nullptr)
+        return;
+
+    threshold->setThresholdDb(thresholdDb);
+}
+
+void EffectSlotState::setHoldSamples(int index, int holdSamples)
+{
+    if (! slotHasHoldSamples(index))
+        return;
+
+    auto& slot = effectChain.getEffects()[static_cast<size_t>(index)];
+    auto* hold = dynamic_cast<IHasHoldSamples*>(slot.module.get());
+
+    if (hold == nullptr)
+        return;
+
+    hold->setHoldSamples(holdSamples);
 }
 
 bool EffectSlotState::isValidSlotIndex(int index) const

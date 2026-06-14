@@ -21,7 +21,7 @@ AudioPluginAudioProcessorEditor::AudioPluginAudioProcessorEditor (AudioPluginAud
 
     updateEffectSlotSelectors();
     updateControls();
-    setSize (480, 420);
+    setSize (480, 560);
 }
 
 AudioPluginAudioProcessorEditor::~AudioPluginAudioProcessorEditor()
@@ -50,6 +50,7 @@ void AudioPluginAudioProcessorEditor::resized()
     constexpr auto parameterLabelWidth = 48;
     constexpr auto parameterRowHeight = 24;
     constexpr auto parameterGap = 6;
+    constexpr auto waveformLabelWidth = 72;
 
     for (auto index = 0; index < static_cast<int> (effectSlotLabels.size()); ++index)
     {
@@ -119,6 +120,68 @@ void AudioPluginAudioProcessorEditor::resized()
         {
             depthLabels[static_cast<size_t> (index)].setBounds ({});
             depthSliders[static_cast<size_t> (index)].setBounds ({});
+        }
+
+        if (effectSlotState.slotHasLfoWaveform (index)
+            && (effectSlotState.slotHasDepth (index) || effectSlotState.slotHasMix (index)
+                || effectSlotState.slotHasDrive (index) || effectSlotState.slotHasGain (index)))
+        {
+            area.removeFromTop (parameterGap);
+        }
+
+        if (effectSlotState.slotHasLfoWaveform (index))
+        {
+            auto waveformRow = area.removeFromTop (parameterRowHeight);
+            waveformRow.removeFromLeft (labelWidth + 12);
+            lfoWaveformLabels[static_cast<size_t> (index)].setBounds (waveformRow.removeFromLeft (waveformLabelWidth));
+            lfoWaveformSelectors[static_cast<size_t> (index)].setBounds (waveformRow);
+        }
+        else
+        {
+            lfoWaveformLabels[static_cast<size_t> (index)].setBounds ({});
+            lfoWaveformSelectors[static_cast<size_t> (index)].setBounds ({});
+        }
+
+        if (effectSlotState.slotHasThresholdDb (index)
+            && (effectSlotState.slotHasLfoWaveform (index) || effectSlotState.slotHasDepth (index)
+                || effectSlotState.slotHasMix (index) || effectSlotState.slotHasDrive (index)
+                || effectSlotState.slotHasGain (index)))
+        {
+            area.removeFromTop (parameterGap);
+        }
+
+        if (effectSlotState.slotHasThresholdDb (index))
+        {
+            auto thresholdRow = area.removeFromTop (parameterRowHeight);
+            thresholdRow.removeFromLeft (labelWidth + 12);
+            thresholdDbLabels[static_cast<size_t> (index)].setBounds (thresholdRow.removeFromLeft (parameterLabelWidth + 24));
+            thresholdDbSliders[static_cast<size_t> (index)].setBounds (thresholdRow);
+        }
+        else
+        {
+            thresholdDbLabels[static_cast<size_t> (index)].setBounds ({});
+            thresholdDbSliders[static_cast<size_t> (index)].setBounds ({});
+        }
+
+        if (effectSlotState.slotHasHoldSamples (index)
+            && (effectSlotState.slotHasThresholdDb (index) || effectSlotState.slotHasLfoWaveform (index)
+                || effectSlotState.slotHasDepth (index) || effectSlotState.slotHasMix (index)
+                || effectSlotState.slotHasDrive (index) || effectSlotState.slotHasGain (index)))
+        {
+            area.removeFromTop (parameterGap);
+        }
+
+        if (effectSlotState.slotHasHoldSamples (index))
+        {
+            auto holdRow = area.removeFromTop (parameterRowHeight);
+            holdRow.removeFromLeft (labelWidth + 12);
+            holdSamplesLabels[static_cast<size_t> (index)].setBounds (holdRow.removeFromLeft (parameterLabelWidth + 24));
+            holdSamplesSliders[static_cast<size_t> (index)].setBounds (holdRow);
+        }
+        else
+        {
+            holdSamplesLabels[static_cast<size_t> (index)].setBounds ({});
+            holdSamplesSliders[static_cast<size_t> (index)].setBounds ({});
         }
 
         area.removeFromTop (slotGap);
@@ -229,6 +292,64 @@ void AudioPluginAudioProcessorEditor::initialiseControls (int index)
         processorRef.getEffectSlotState().setDepth (index, static_cast<float> (depthSliders[static_cast<size_t> (index)].getValue()));
     };
     addAndMakeVisible (depthSlider);
+
+    auto& lfoWaveformLabel = lfoWaveformLabels[static_cast<size_t> (index)];
+    lfoWaveformLabel.setText ("Waveform", juce::dontSendNotification);
+    lfoWaveformLabel.setJustificationType (juce::Justification::centredLeft);
+    lfoWaveformLabel.setColour (juce::Label::textColourId, juce::Colours::white);
+    addAndMakeVisible (lfoWaveformLabel);
+
+    auto& lfoWaveformSelector = lfoWaveformSelectors[static_cast<size_t> (index)];
+    lfoWaveformSelector.addItem ("Sine", static_cast<int> (IHasLfoWaveform::LfoWaveform::sine) + 1);
+    lfoWaveformSelector.addItem ("Triangle", static_cast<int> (IHasLfoWaveform::LfoWaveform::triangle) + 1);
+    lfoWaveformSelector.onChange = [this, index]
+    {
+        const auto selectedId = lfoWaveformSelectors[static_cast<size_t> (index)].getSelectedId();
+
+        if (selectedId <= 0)
+            return;
+
+        processorRef.getEffectSlotState().setLfoWaveform (
+            index,
+            static_cast<IHasLfoWaveform::LfoWaveform> (selectedId - 1));
+    };
+    addAndMakeVisible (lfoWaveformSelector);
+
+    auto& thresholdDbLabel = thresholdDbLabels[static_cast<size_t> (index)];
+    thresholdDbLabel.setText ("Thresh", juce::dontSendNotification);
+    thresholdDbLabel.setJustificationType (juce::Justification::centredLeft);
+    thresholdDbLabel.setColour (juce::Label::textColourId, juce::Colours::white);
+    addAndMakeVisible (thresholdDbLabel);
+
+    auto& thresholdDbSlider = thresholdDbSliders[static_cast<size_t> (index)];
+    thresholdDbSlider.setSliderStyle (juce::Slider::SliderStyle::LinearHorizontal);
+    thresholdDbSlider.setTextBoxStyle (juce::Slider::TextBoxRight, false, 60, 20);
+    thresholdDbSlider.setRange (-80.0, 0.0, 0.5);
+    thresholdDbSlider.onValueChange = [this, index]
+    {
+        processorRef.getEffectSlotState().setThresholdDb (
+            index,
+            static_cast<float> (thresholdDbSliders[static_cast<size_t> (index)].getValue()));
+    };
+    addAndMakeVisible (thresholdDbSlider);
+
+    auto& holdSamplesLabel = holdSamplesLabels[static_cast<size_t> (index)];
+    holdSamplesLabel.setText ("Hold", juce::dontSendNotification);
+    holdSamplesLabel.setJustificationType (juce::Justification::centredLeft);
+    holdSamplesLabel.setColour (juce::Label::textColourId, juce::Colours::white);
+    addAndMakeVisible (holdSamplesLabel);
+
+    auto& holdSamplesSlider = holdSamplesSliders[static_cast<size_t> (index)];
+    holdSamplesSlider.setSliderStyle (juce::Slider::SliderStyle::LinearHorizontal);
+    holdSamplesSlider.setTextBoxStyle (juce::Slider::TextBoxRight, false, 60, 20);
+    holdSamplesSlider.setRange (0.0, 96000.0, 1.0);
+    holdSamplesSlider.onValueChange = [this, index]
+    {
+        processorRef.getEffectSlotState().setHoldSamples (
+            index,
+            static_cast<int> (holdSamplesSliders[static_cast<size_t> (index)].getValue()));
+    };
+    addAndMakeVisible (holdSamplesSlider);
 }
 
 void AudioPluginAudioProcessorEditor::updateControls()
@@ -241,6 +362,9 @@ void AudioPluginAudioProcessorEditor::updateControls()
         const auto mixVisible = effectSlotState.slotHasMix (index);
         const auto gainVisible = effectSlotState.slotHasGain (index);
         const auto depthVisible = effectSlotState.slotHasDepth (index);
+        const auto lfoWaveformVisible = effectSlotState.slotHasLfoWaveform (index);
+        const auto thresholdDbVisible = effectSlotState.slotHasThresholdDb (index);
+        const auto holdSamplesVisible = effectSlotState.slotHasHoldSamples (index);
 
         driveLabels[static_cast<size_t> (index)].setVisible (driveVisible);
         driveSliders[static_cast<size_t> (index)].setVisible (driveVisible);
@@ -250,6 +374,12 @@ void AudioPluginAudioProcessorEditor::updateControls()
         gainSliders[static_cast<size_t> (index)].setVisible (gainVisible);
         depthLabels[static_cast<size_t> (index)].setVisible (depthVisible);
         depthSliders[static_cast<size_t> (index)].setVisible (depthVisible);
+        lfoWaveformLabels[static_cast<size_t> (index)].setVisible (lfoWaveformVisible);
+        lfoWaveformSelectors[static_cast<size_t> (index)].setVisible (lfoWaveformVisible);
+        thresholdDbLabels[static_cast<size_t> (index)].setVisible (thresholdDbVisible);
+        thresholdDbSliders[static_cast<size_t> (index)].setVisible (thresholdDbVisible);
+        holdSamplesLabels[static_cast<size_t> (index)].setVisible (holdSamplesVisible);
+        holdSamplesSliders[static_cast<size_t> (index)].setVisible (holdSamplesVisible);
 
         if (driveVisible)
             driveSliders[static_cast<size_t> (index)].setValue (effectSlotState.getDrive (index), juce::dontSendNotification);
@@ -262,6 +392,21 @@ void AudioPluginAudioProcessorEditor::updateControls()
 
         if (depthVisible)
             depthSliders[static_cast<size_t> (index)].setValue(effectSlotState.getDepth(index), juce::dontSendNotification);
+
+        if (lfoWaveformVisible)
+            lfoWaveformSelectors[static_cast<size_t> (index)].setSelectedId (
+                static_cast<int> (effectSlotState.getLfoWaveform (index)) + 1,
+                juce::dontSendNotification);
+
+        if (thresholdDbVisible)
+            thresholdDbSliders[static_cast<size_t> (index)].setValue (
+                effectSlotState.getThresholdDb (index),
+                juce::dontSendNotification);
+
+        if (holdSamplesVisible)
+            holdSamplesSliders[static_cast<size_t> (index)].setValue (
+                effectSlotState.getHoldSamples (index),
+                juce::dontSendNotification);
     }
 
     resized();

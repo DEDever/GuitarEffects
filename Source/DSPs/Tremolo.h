@@ -4,14 +4,11 @@
 #include "../../ProjectIncludes.h"
 #include "Interfaces/IHasDepth.h"
 #include "Interfaces/IHasGain.h"
+#include "Interfaces/IHasLfoWaveform.h"
 
 
-class Tremolo final : public IEffectModule, public IHasGain, public IHasDepth {
+class Tremolo final : public IEffectModule, public IHasGain, public IHasDepth, public IHasLfoWaveform {
 public:
-  enum class LfoWaveform : size_t {
-    sine = 0,
-    triangle = 1,
-  };
   Tremolo() {
     gainSmoothed.setCurrentAndTargetValue(1.f);
     modulationDepth.setCurrentAndTargetValue(0.4f);
@@ -34,10 +31,14 @@ public:
 
   }
 
-  void setLfoWaveform(LfoWaveform waveform) {
+  void setLfoWaveform(LfoWaveform waveform) override {
     jassert(waveform == LfoWaveform::sine || waveform == LfoWaveform::triangle);
 
     lfoToSet = waveform;
+  }
+
+  [[nodiscard]] LfoWaveform getLfoWaveform() const override {
+    return currentLfoWaveform;
   }
 
   void setModulationRate(float rate) {
@@ -110,7 +111,7 @@ private:
   }
 
   float getNextLfoValue() {
-    return lfos[juce::toUnderlyingType(currentLfoWaveform)].processSample(0.f);
+    return lfos[static_cast<size_t>(currentLfoWaveform)].processSample(0.f);
   }
   std::array<juce::dsp::Oscillator<float>, 2u> lfos{
     juce::dsp::Oscillator<float>{[](auto phase) { return std::sin(phase);}},

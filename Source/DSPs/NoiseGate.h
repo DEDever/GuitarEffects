@@ -2,11 +2,13 @@
 
 #include <juce_audio_basics/juce_audio_basics.h>
 #include "Interfaces/IEffectModule.h"
+#include "Interfaces/IHasHoldSamples.h"
+#include "Interfaces/IHasThresholdDb.h"
 #include "../../ProjectIncludes.h"
 #include <cmath>
 #include <vector>
 
-class NoiseGate final : public IEffectModule
+class NoiseGate final : public IEffectModule, public IHasHoldSamples, public IHasThresholdDb
 {
 public:
     juce::String getName() const override
@@ -34,10 +36,15 @@ public:
         std::fill(holdCounter.begin(), holdCounter.end(), 0);
     }
 
-    void setThresholdDb(float db)
+    void setThresholdDb(float db) override
     {
         thresholdDb = db;
         thresholdLinear = juce::Decibels::decibelsToGain(db);
+    }
+
+    [[nodiscard]] float getThresholdDb() const override
+    {
+        return thresholdDb;
     }
 
     void setAttackMs(float ms)
@@ -56,6 +63,17 @@ public:
     {
         holdMs = ms;
         updateTimes();
+    }
+
+    void setHoldSamples(int samples) override
+    {
+        holdSamples = juce::jmax(0, samples);
+        holdMs = static_cast<float>(holdSamples) * 1000.0f / static_cast<float>(sampleRate);
+    }
+
+    [[nodiscard]] int getHoldSamples() const override
+    {
+        return holdSamples;
     }
 
     void setEnvelopeSmoothing(float value)

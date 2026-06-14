@@ -6,6 +6,7 @@
 #include "../DSPs/NoiseGate.h"
 #include "../DSPs/Tremolo.h"
 #include "../DSPs/Empty.h"
+#include "../DSPs/Interfaces/IHasLfoWaveform.h"
 
 namespace
 {
@@ -131,7 +132,7 @@ std::unique_ptr<IEffectModule> EffectChain::createEffect(EffectType type) const
             tremolo->setModulationRate(5.0f);
             tremolo->setDepth(0.6f);
             tremolo->setGain(10.f);
-            tremolo->setLfoWaveform(Tremolo::LfoWaveform::triangle);
+            tremolo->setLfoWaveform(IHasLfoWaveform::LfoWaveform::sine);
             return tremolo;
         }
 
@@ -147,6 +148,8 @@ std::unique_ptr<IEffectModule> EffectChain::createEffect(EffectType type) const
 
         case EffectType::NoiseGate: {
             auto gate = std::make_unique<NoiseGate>();
+            gate->setThresholdDb(-50.0f);
+            gate->setHoldSamples(2205);
             return gate;
         }
         case EffectType::Empty: {

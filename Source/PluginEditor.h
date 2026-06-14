@@ -34,6 +34,12 @@ private:
     std::array<juce::Slider, 3> gainSliders;
     std::array<juce::Label, 3> depthLabels;
     std::array<juce::Slider, 3> depthSliders;
+    std::array<juce::Label, 3> lfoWaveformLabels;
+    std::array<juce::ComboBox, 3> lfoWaveformSelectors;
+    std::array<juce::Label, 3> thresholdDbLabels;
+    std::array<juce::Slider, 3> thresholdDbSliders;
+    std::array<juce::Label, 3> holdSamplesLabels;
+    std::array<juce::Slider, 3> holdSamplesSliders;
 
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (AudioPluginAudioProcessorEditor)
