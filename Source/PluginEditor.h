@@ -5,7 +5,8 @@
 #include "PluginProcessor.h"
 
 //==============================================================================
-class AudioPluginAudioProcessorEditor final : public juce::AudioProcessorEditor
+class AudioPluginAudioProcessorEditor final : public juce::AudioProcessorEditor,
+                                              private juce::ChangeListener
 {
 public:
     explicit AudioPluginAudioProcessorEditor (AudioPluginAudioProcessor&);
@@ -16,6 +17,7 @@ public:
     void resized() override;
 
 private:
+    void changeListenerCallback (juce::ChangeBroadcaster* source) override;
     void initialiseEffectSlotSelector (int index);
     void updateEffectSlotSelectors();
     void initialiseControls (int index);

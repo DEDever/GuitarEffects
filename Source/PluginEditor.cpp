@@ -5,6 +5,8 @@
 AudioPluginAudioProcessorEditor::AudioPluginAudioProcessorEditor (AudioPluginAudioProcessor& p)
     : AudioProcessorEditor (&p), processorRef (p)
 {
+    processorRef.addChangeListener (this);
+
     auto& effectSlotState = processorRef.getEffectSlotState();
 
     for (auto index = 0; index < static_cast<int> (effectSlotLabels.size()); ++index)
@@ -26,6 +28,7 @@ AudioPluginAudioProcessorEditor::AudioPluginAudioProcessorEditor (AudioPluginAud
 
 AudioPluginAudioProcessorEditor::~AudioPluginAudioProcessorEditor()
 {
+    processorRef.removeChangeListener (this);
 }
 
 //==============================================================================
@@ -186,6 +189,15 @@ void AudioPluginAudioProcessorEditor::resized()
 
         area.removeFromTop (slotGap);
     }
+}
+
+void AudioPluginAudioProcessorEditor::changeListenerCallback (juce::ChangeBroadcaster* source)
+{
+    if (source != &processorRef)
+        return;
+
+    updateEffectSlotSelectors();
+    updateControls();
 }
 
 void AudioPluginAudioProcessorEditor::initialiseEffectSlotSelector (int index)

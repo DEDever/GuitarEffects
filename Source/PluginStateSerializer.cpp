@@ -124,6 +124,26 @@ void applySlotParams(const juce::var& paramsVar, EffectSlotState& state, int ind
     if (state.slotHasHoldSamples(index) && paramsObject->hasProperty("holdSamples"))
         state.setHoldSamples(index, static_cast<int>(paramsObject->getProperty("holdSamples")));
 }
+
+void resetSlotsToEmpty(EffectSlotState& state)
+{
+    for (auto index = 0; index < state.getEffectSlotCount(); ++index)
+        state.setEffectSlotType(index, EffectChain::EffectType::Empty);
+}
+
+void restoreSlotState(const juce::var& slotVar, EffectSlotState& state, int index)
+{
+    auto* slotObject = slotVar.getDynamicObject();
+
+    if (slotObject == nullptr)
+        return;
+
+    const auto type = tokenToEffectType(slotObject->getProperty("type").toString());
+    state.setEffectSlotType(index, type);
+
+    if (slotObject->hasProperty("params"))
+        applySlotParams(slotObject->getProperty("params"), state, index);
+}
 }
 
 void PluginStateSerializer::serialise(juce::OutputStream& output, const EffectSlotState& state)
@@ -139,25 +159,25 @@ bool PluginStateSerializer::deserialise(const juce::String& json, EffectSlotStat
     if (rootObject == nullptr || ! rootObject->hasProperty("slots"))
         return false;
 
+    if (rootObject->hasProperty("version"))
+    {
+        const auto version = static_cast<int>(rootObject->getProperty("version"));
+
+        if (version > stateVersion)
+            return false;
+    }
+
     const auto* slotsArray = rootObject->getProperty("slots").getArray();
 
     if (slotsArray == nullptr)
         return false;
 
+    resetSlotsToEmpty(state);
+
     const auto slotsToRestore = juce::jmin(state.getEffectSlotCount(), slotsArray->size());
 
     for (auto index = 0; index < slotsToRestore; ++index)
-    {
-        auto* slotObject = (*slotsArray)[index].getDynamicObject();
-
-        if (slotObject == nullptr || ! slotObject->hasProperty("type"))
-            continue;
-
-        state.setEffectSlotType(index, tokenToEffectType(slotObject->getProperty("type").toString()));
-
-        if (slotObject->hasProperty("params"))
-            applySlotParams(slotObject->getProperty("params"), state, index);
-    }
+        restoreSlotState((*slotsArray)[index], state, index);
 
     return true;
 }

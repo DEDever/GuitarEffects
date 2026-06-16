@@ -167,7 +167,9 @@ void AudioPluginAudioProcessor::setStateInformation (const void* data, int sizeI
         return;
 
     const auto json = juce::String::fromUTF8(static_cast<const char*>(data), sizeInBytes);
-    PluginStateSerializer::deserialise(json, effectSlotState);
+
+    if (PluginStateSerializer::deserialise(json, effectSlotState))
+        sendChangeMessage();
 }
 
 EffectSlotState& AudioPluginAudioProcessor::getEffectSlotState()
